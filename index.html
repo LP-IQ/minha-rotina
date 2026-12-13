@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minha rotina</title>
+<meta name="theme-color" content="#0b1f4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotina">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--panel:light-dark(#fff,#101b3d);--ink:light-dark(#0b1f4b,#e9ecf5);--mute:light-dark(#56627f,#9aa6c4);--line:light-dark(#dde1ea,#22305a);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0b1f4b,#e9ecf5);--soft:light-dark(#f6f7fa,#0c1633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.band{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 26px}
+.band .date{color:#b9c3dd;font-size:15px}
+.band h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin-top:4px}
+.now{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:end;background:#13296a;border-radius:16px;padding:16px}
+.now .lbl{font-size:14px;color:#b9c3dd}
+.now .what{font-family:"Red Hat Display";font-size:26px;font-weight:700;line-height:1.1}
+.now .cd{font-family:"Red Hat Display";font-size:30px;font-weight:800;color:#fff;text-align:right}
+.now .cd small{display:block;font-size:13px;font-weight:500;color:#b9c3dd}
+.bar{grid-column:1/-1;height:6px;background:#0b1f4b;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+section{padding:20px 0 4px}
+h2{font-size:22px;margin-bottom:12px}
+.habits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hab{background:var(--panel);border-radius:16px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.hab.done{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hab h3{font-size:19px}
+.hab .sub{color:var(--mute);font-size:14px}
+.streak{font-family:"Red Hat Display";font-size:34px;font-weight:800;line-height:1}
+.streak small{font-size:14px;font-weight:500;color:var(--mute);margin-left:4px}
+.big{min-height:48px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;padding:8px 12px}
+.hab.done .big{background:var(--acc);border-color:var(--acc);color:#fff}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:20px;font-weight:700}
+.step b{font-family:"Red Hat Display";font-size:22px;min-width:2ch;text-align:center}
+.topic{background:var(--panel);border-radius:16px;padding:14px 16px;border:1px solid var(--line);margin-top:12px}
+.topic .k{font-size:14px;color:var(--mute)}
+.topic p{margin:2px 0 0}
+ol.tl{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.tl li{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl time{font-family:"Red Hat Display";font-weight:700;font-size:17px}
+.tl .t{font-weight:500}.tl .t small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.tl li.past{opacity:.6}
+.tl li.cur{background:light-dark(#fde7ef,#3a0c24);opacity:1}
+.tl li.cur time{color:var(--acc)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
+.chk[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk svg{width:20px;height:20px}
+.chk[aria-pressed=false] svg{opacity:0}
+.week{display:grid;gap:8px}
+.wd{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wd.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.wd b{font-family:"Red Hat Display"}
+.wd .m{color:var(--mute);font-size:14px}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);margin-top:2px}.dot.on{background:var(--acc);border-color:var(--acc)}
+.phases{display:grid;gap:6px}
+.ph{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.ph .tr{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.ph .tr i{display:block;height:100%;background:var(--ink)}
+.ph.cur{font-weight:700}.ph.cur .tr i{background:var(--acc)}
+.note{font-size:14px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:"Red Hat Display";font-size:30px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.verdict{margin-top:12px;background:var(--band);color:#fff;border-radius:14px;padding:14px 16px}
+.verdict b{color:#ff7aa8}
+label.q{display:block;font-weight:700;margin:14px 0 6px}
+textarea{width:100%;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:76px;resize:vertical}
+input[type=date]{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.rate{display:flex;gap:8px;flex-wrap:wrap}
+.rate button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:18px}
+.rate button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.wnav button,.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.grid4 .h{font-size:12px;color:var(--mute);text-align:center}
+.cell{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.cell.l1{background:light-dark(#f4a3c0,#6e1a3f);color:var(--ink)}.cell.l2{background:var(--acc);color:#fff}.cell.fut{background:transparent;border:1px dashed var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:700}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--acc)}
+.status{font-size:13px;color:var(--mute);padding:14px 0 6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:380px){.habits{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="date" id="hdate">Hoje</div>
+  <h1 id="htitle">Minha rotina</h1>
+  <div class="now" id="now"><div><div class="lbl">Carregando…</div></div></div>
+</div></header>
+
+<main class="wrap">
+  <div id="v-hoje">
+    <section>
+      <h2>Hábitos do dia</h2>
+      <div class="habits" id="habits"></div>
+      <div class="topic" id="topic"></div>
+    </section>
+    <section>
+      <h2 id="tlh">Rotina de hoje</h2>
+      <ol class="tl" id="tl"></ol>
+    </section>
+    <section>
+      <h2>Lembretes no celular</h2>
+      <div class="card">
+        <p style="margin-top:0">Baixe a agenda da rotina e abra no celular: ela entra no calendário com alarme para estudo, leitura, separar a roupa, dormir e a revisão de domingo.</p>
+        <div class="row"><button class="btn pri" id="ics">Baixar lembretes (.ics)</button></div>
+        <p class="note" id="icsnote">No iPhone, abra o arquivo e toque em Adicionar tudo. No Android, abra com o Google Agenda.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-estudo" hidden>
+    <section>
+      <h2 id="wkh">Estudo da semana</h2>
+      <div class="card" id="wkcard"></div>
+      <div class="week" id="week" style="margin-top:12px"></div>
+      <p class="note">Toda sessão fecha com algo ativo: 3 perguntas do quiz do capítulo, ou explicar em voz alta por 2 minutos.</p>
+    </section>
+    <section>
+      <h2>As 8 semanas da fase 1</h2>
+      <div class="phases" id="phases"></div>
+    </section>
+    <section>
+      <h2>Leitura das 21:15</h2>
+      <div class="card" id="book"></div>
+    </section>
+    <section>
+      <details class="card"><summary>Ajustar o plano</summary>
+        <label class="q" for="inicio">Segunda-feira em que o plano começou</label>
+        <div class="row"><input type="date" id="inicio"><button class="btn" id="repeat">Repetir a semana atual</button></div>
+        <p class="note">Se a semana ficou pesada, repita em vez de pular. Repetir empurra o plano uma semana para frente.</p>
+        <label class="q">Backup dos seus dados</label>
+        <div class="row"><button class="btn" id="exp">Salvar backup</button><label class="btn" for="imp" style="display:inline-flex;align-items:center">Restaurar backup</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
+        <p class="note">Os dados ficam só neste celular. Salve um backup de vez em quando, e use Restaurar se trocar de aparelho.</p>
+      </details>
+    </section>
+  </div>
+
+  <div id="v-revisao" hidden>
+    <section>
+      <div class="wnav"><button id="wprev" aria-label="Semana anterior">‹ Anterior</button><h2 id="rvh" style="margin:0;text-align:center">Semana</h2><button id="wnext" aria-label="Próxima semana">Próxima ›</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+    <section>
+      <h2>Revisão de domingo, 15 min</h2>
+      <div class="card">
+        <label class="q" for="q1">O que funcionou esta semana?</label><textarea id="q1"></textarea>
+        <label class="q" for="q2">O que atrapalhou?</label><textarea id="q2"></textarea>
+        <label class="q" for="q3">Um ajuste para a próxima semana</label><textarea id="q3"></textarea>
+        <label class="q">Nota da semana</label>
+        <div class="rate" id="rate"></div>
+        <p class="note" id="rvsaved">As respostas salvam sozinhas.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Últimas 4 semanas</h2>
+      <div class="card">
+        <div class="grid4" id="grid4"></div>
+        <div class="legend"><span><i style="background:var(--line)"></i>nada</span><span><i style="background:light-dark(#f4a3c0,#6e1a3f)"></i>1 hábito</span><span><i style="background:var(--acc)"></i>estudo e leitura</span></div>
+      </div>
+    </section>
+  </div>
+  <div class="status" id="status">Seus dados ficam salvos neste celular.</div>
+</main>
+
+<nav class="tabs" aria-label="Seções">
+  <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoje</a>
+  <a href="#estudo" data-v="estudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Estudo</a>
+  <a href="#revisao" data-v="revisao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Revisão</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const UTIL=[
+ {id:'acordar',h:'05:10',t:'Acordar'},
+ {id:'academia',h:'05:30',t:'Academia',s:'até 07:00'},
+ {id:'cafe',h:'07:10',t:'Banho, café e lanche'},
+ {id:'trabalho',h:'08:30',t:'Chegar ao trabalho',s:'até 08:45'},
+ {id:'almoco',h:'11:30',t:'Almoço',s:'volta às 13:00'},
+ {id:'voltar',h:'13:00',t:'Trabalho'},
+ {id:'sair',h:'17:00',t:'Sair do trabalho'},
+ {id:'banho',h:'17:45',t:'Banho e lanche'},
+ {id:'estudo',h:'18:15',t:'Estudo'},
+ {id:'jantar',h:'19:00',t:'Jantar'},
+ {id:'livre',h:'19:30',t:'Tempo livre',s:'série, jogo, o que quiser'},
+ {id:'roupa',h:'20:45',t:'Separar roupa e lanche de amanhã'},
+ {id:'leitura',h:'21:15',t:'Leitura sem telas'},
+ {id:'dormir',h:'22:00',t:'Dormir'}];
+const SAB=[
+ {id:'livre',h:'08:00',t:'Dia livre',s:'descanse sem culpa'},
+ {id:'leitura',h:'21:15',t:'Leitura sem telas'},
+ {id:'dormir',h:'22:30',t:'Dormir'}];
+const DOM=[
+ {id:'livre',h:'08:00',t:'Dia livre',s:'descanse sem culpa'},
+ {id:'revisao',h:'20:30',t:'Revisão da semana',s:'15 min, na aba Revisão'},
+ {id:'roupa',h:'20:45',t:'Separar roupa e lanche de amanhã'},
+ {id:'leitura',h:'21:15',t:'Leitura sem telas'},
+ {id:'dormir',h:'22:00',t:'Dormir'}];
+
+const W1=[
+ ['Gibbs-Duhem','Deduzir no papel a partir de G = Σ nᵢμᵢ.'],
+ ['Frações e densidades da tol050','Chegar a xₜ = 0,58 e ρₜ = 4,65 mol/L sem olhar.'],
+ ['Solvatação vs. transferência vs. inclinação de Wyman (2.2.7)','Escrever a diferença em 3 linhas.'],
+ ['Por que Kirkwood-Buff vale numa simulação NPT','Responder o teste do quadro.'],
+ ['Quiz do cap. 2 na página de estudo','Acertar todas.']];
+const PLAN=[
+ {c:'Cap. 2, termodinâmica de soluções',d:W1},
+ {c:'Cap. 3, MDDF',d:[['Por que a g(r) de centro de massa falha'],['MDDF = contagem real ÷ aleatória'],['ρG(R) = N − N*'],['Pico da MDDF vs. KBI'],['Quiz do cap. 3']]},
+ {c:'Cap. 4, Kirkwood-Buff (4.2.1 a 4.2.5)',d:[['Flutuações → Gᵢⱼ'],['KBI = volume excluído + afinidade'],['W7 e Ganguly'],['Wyman: s = −RTΓ'],['Quiz do cap. 4']]},
+ {c:'Cap. 4 (fim): ΔN_tol e decomposição',d:[['ΔN_tol vs. Γ'],['Composição + tamanho'],['O caso C4'],['Exercícios da aba Cálculos'],['Teste do quadro']]},
+ {c:'Caps. 10 e 15, erro e convergência',d:[['Réplicas, blocos e o teste Q'],['Autocorrelação τ'],['Os 5 testes da seção 15.10'],['Revisar o que ficou fraco'],['Aplicar o critério numa curva sua']]},
+ {c:'Cap. 5, temperatura',d:[['Gibbs-Helmholtz → van\'t Hoff'],['Por que σ(ΔG) é pequeno'],['K vs. K*'],['Opção B (Wyman em T)'],['Quiz do cap. 5']]},
+ {c:'Cap. 18, transferência e modelo por grupos',d:[['ΔG_tr pela integral de Γ'],['Modelo de Tanford/Auton-Bolen'],['Validação cruzada com 9 estruturas'],['Blindagem'],['Quiz do cap. 18']]},
+ {c:'Consolidação',d:[['Aba Banca: 3 perguntas em voz alta'],['Aba Banca: 3 perguntas em voz alta'],['Aba Banca: 3 perguntas em voz alta'],['Aba Banca: 3 perguntas em voz alta'],['Refazer de memória a folha-resumo (apêndice C)']]}];
+const MIN=[15,20,25,25,30,30,35,35];
+const minFor=w=>w<1?15:(MIN[w-1]||40);
+const pagFor=w=>w<=2?5:w<=4?7:10;
+const bookFor=w=>w<=8?['Andrew Leach','Molecular Modelling: Principles and Applications','meses 1 e 2: campo de força e dinâmica molecular']:w<=17?['Mullins et al. (eds.)','Asphaltenes, Heavy Oils, and Petroleomics','meses 3 e 4']:['Arieh Ben-Naim','Molecular Theory of Solutions','Kirkwood-Buff a fundo, mais denso'];
+
+/* datas */
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return add(x,-((x.getDay()+6)%7))};
+const mins=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const isWk=d=>d.getDay()>=1&&d.getDay()<=5;
+const itemsFor=d=>d.getDay()===6?SAB:d.getDay()===0?DOM:UTIL;
+const fmtD=d=>d.getDate()+' de '+MES[d.getMonth()];
+
+/* armazenamento */
+const LS='rotina.v1';
+let S={};try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}
+let col=null,db=null,base='';const dirty=new Set(),timers={};
+const persistLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const get=id=>S[id]||{};
+function put(id,obj){
+  S[id]=obj;persistLocal();dirty.add(id);
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(async()=>{
+    if(!db){dirty.delete(id);return}
+    try{await db.doc(base+id).set(S[id]);setStatus(true)}catch(e){setStatus(false,'Não consegui salvar na conta agora. Fica salvo neste aparelho.')}
+    finally{dirty.delete(id)}
+  },400);
+}
+const day=k=>get('d-'+k);
+const cfg=()=>get('cfg');
+const startKey=()=>cfg().inicio||'2026-12-14';
+function weekNo(d){const s=parse(startKey());return Math.floor((monday(d)-s)/864e5/7)+1}
+
+function setStatus(ok,msg){$('status').textContent=msg||(ok?'Salvo na sua conta Claude, aparece igual em qualquer aparelho.':'Salvando só neste aparelho.')}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* sequências */
+function streak(kind){
+  let d=today(),n=0,first=true;
+  for(let i=0;i<400;i++){
+    const cnt=kind==='leitura'||isWk(d);
+    if(cnt){
+      const v=day(key(d))[kind];
+      if(v)n++;else if(!first)break;
+      first=false;
+    }
+    d=add(d,-1);
+  }
+  return n;
+}
+function best(kind){
+  const ks=Object.keys(S).filter(k=>k.startsWith('d-')).map(k=>k.slice(2)).sort();
+  if(!ks.length)return 0;
+  let d=parse(ks[0]),end=today(),cur=0,b=0;
+  while(d<=end){if(kind==='leitura'||isWk(d)){if(day(key(d))[kind]){cur++;b=Math.max(b,cur)}else if(key(d)!==key(end))cur=0}d=add(d,1)}
+  return b;
+}
+
+/* Hoje */
+function toggle(field){
+  const k=key(today()),o={...day(k)};o[field]=!o[field];put('d-'+k,o);
+  if(o[field]&&(field==='estudo'||field==='leitura'))toast(field==='estudo'?'Estudo feito. Sequência: '+streak('estudo'):'Leitura feita. Sequência: '+streak('leitura'));
+  renderHoje();
+}
+function toggleItem(id){
+  if(id==='estudo'||id==='leitura')return toggle(id);
+  if(id==='revisao'){location.hash='revisao';return}
+  const k=key(today()),o={...day(k)},f=new Set(o.feitos||[]);
+  f.has(id)?f.delete(id):f.add(id);o.feitos=[...f];put('d-'+k,o);renderHoje();
+}
+function pages(delta){
+  const k=key(today()),o={...day(k)};o.pag=Math.max(0,(o.pag||0)+delta);
+  const w=weekNo(today());if(o.pag>=pagFor(w)&&!o.leitura){o.leitura=true;toast('Meta de páginas batida!')}
+  put('d-'+k,o);renderHoje();
+}
+function renderNow(){
+  const d=new Date(),t=today(),list=itemsFor(t),m=d.getHours()*60+d.getMinutes();
+  let ci=-1;list.forEach((it,i)=>{if(mins(it.h)<=m)ci=i});
+  const nx=list[ci+1];
+  const cur=ci>=0?list[ci]:{t:m<300?'Dormindo':'Antes de começar'};
+  let html='<div><div class="lbl">Agora</div><div class="what">'+cur.t+'</div></div>';
+  if(nx){const left=mins(nx.h)-m;const hh=Math.floor(left/60),mm=left%60;
+    html+='<div class="cd">'+(hh?hh+'h'+pad(mm):mm+' min')+'<small>até '+nx.t.toLowerCase()+' · '+nx.h+'</small></div>';
+    const st=ci>=0?mins(list[ci].h):0,span=mins(nx.h)-st;html+='<div class="bar"><i style="width:'+Math.round(100*(m-st)/span)+'%"></i></div>';
+  }else html+='<div class="cd">Boa noite<small>amanhã começa às '+itemsFor(add(t,1))[0].h+'</small></div>';
+  $('now').innerHTML=html;
+  document.querySelectorAll('#tl li').forEach((li,i)=>{li.classList.toggle('cur',i===ci);li.classList.toggle('past',i<ci)});
+}
+function renderHoje(){
+  const t=today(),k=key(t),o=day(k),w=weekNo(t),wk=isWk(t);
+  $('hdate').textContent=DIAS[t.getDay()][0].toUpperCase()+DIAS[t.getDay()].slice(1)+', '+fmtD(t);
+  $('htitle').textContent=w<1?'O plano começa segunda':'Semana '+w+' do plano';
+  const se=streak('estudo'),sl=streak('leitura'),pg=pagFor(Math.max(w,1)),mn=minFor(w);
+  let h='';
+  h+='<div class="hab'+(o.estudo?' done':'')+'"><h3>Estudo</h3><div class="sub">'+(wk?mn+' min às 18:15':'Fim de semana: sem estudo')+'</div><div class="streak">'+se+'<small>'+(se===1?'dia útil seguido':'dias úteis seguidos')+'</small></div>'+(wk?'<button class="big" data-a="estudo">'+(o.estudo?'Feito ✓':'Marcar feito')+'</button>':'<div class="sub">A sequência não quebra no fim de semana.</div>')+'</div>';
+  h+='<div class="hab'+(o.leitura?' done':'')+'"><h3>Leitura</h3><div class="sub">Meta: '+pg+' páginas às 21:15</div><div class="streak">'+sl+'<small>'+(sl===1?'dia seguido':'dias seguidos')+'</small></div><div class="step"><button data-p="-1" aria-label="Menos uma página">−</button><b>'+(o.pag||0)+'</b><span class="sub">páginas</span><button data-p="1" aria-label="Mais uma página">+</button></div><button class="big" data-a="leitura">'+(o.leitura?'Feito ✓':'Marcar feito')+'</button></div>';
+  $('habits').innerHTML=h;
+  let tp='';
+  if(wk&&w>=1){
+    const P=PLAN[w-1],dd=t.getDay()-1;
+    if(P){const x=P.d[dd];tp='<div class="k">Estudo de hoje · '+P.c+'</div><p><b>'+x[0]+'</b>'+(x[1]?'<br><span class="sub">Meta: '+x[1]+'</span>':'')+'</p>';}
+    else tp='<div class="k">Estudo de hoje · fase 2</div><p><b>Bases por trás: mecânica estatística, dinâmica molecular e energia livre.</b> Um artigo-chave a cada 2 sessões, com ficha de 3 linhas.</p>';
+  }else if(wk) tp='<div class="k">Antes de começar</div><p>O plano começa na segunda, '+fmtD(parse(startKey()))+'. Hoje só a leitura.</p>';
+  else{const b=bookFor(Math.max(w,1));tp='<div class="k">Leitura de hoje</div><p><b>'+b[1]+'</b><br><span class="sub">'+b[0]+'</span></p>'+(t.getDay()===0?'<p style="margin-top:8px">Domingo tem revisão de 15 min. <a href="#revisao" style="color:var(--acc);font-weight:700">Abrir revisão</a></p>':'')}
+  $('topic').innerHTML=tp;
+  const f=new Set(o.feitos||[]);
+  $('tlh').textContent=wk?'Rotina de hoje':'Rotina de '+DIAS[t.getDay()];
+  $('tl').innerHTML=itemsFor(t).map(it=>{
+    const on=it.id==='estudo'?!!o.estudo:it.id==='leitura'?!!o.leitura:it.id==='revisao'?!!get('r-'+key(monday(t))).nota:f.has(it.id);
+    let s=it.s||'';if(it.id==='estudo')s=mn+' min'+(w>=1&&PLAN[w-1]?' · '+PLAN[w-1].d[t.getDay()-1][0]:'');if(it.id==='leitura')s=pg+' páginas · '+bookFor(Math.max(w,1))[1];
+    return '<li><time>'+it.h+'</time><div class="t">'+it.t+(s?'<small>'+s+'</small>':'')+'</div><button class="chk" data-i="'+it.id+'" aria-pressed="'+on+'" aria-label="Marcar '+it.t+'">'+CHK+'</button></li>'}).join('');
+  renderNow();
+}
+$('habits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)toggle(b.dataset.a);if(b.dataset.p)pages(+b.dataset.p)});
+$('tl').addEventListener('click',e=>{const b=e.target.closest('.chk');if(b)toggleItem(b.dataset.i)});
+
+/* Estudo */
+function renderEstudo(){
+  const t=today(),w=weekNo(t),mon=monday(t),P=PLAN[w-1];
+  $('wkh').textContent=w<1?'Semana 1 começa '+fmtD(parse(startKey())):'Semana '+w+' · '+minFor(w)+' min por dia';
+  const showW=w<1?1:w,PP=PLAN[showW-1],m0=w<1?parse(startKey()):mon;
+  $('wkcard').innerHTML=PP?'<div class="note">Tema</div><h3 style="font-size:24px;margin-top:2px">'+PP.c+'</h3><p class="note" style="margin-bottom:0">Leitura: '+pagFor(showW)+' páginas por noite.</p>':'<div class="note">Fase 2, meses 3 a 6</div><h3 style="font-size:24px;margin-top:2px">As bases por trás</h3><p style="margin-bottom:0">Mecânica estatística (ensembles, flutuações), dinâmica molecular e campo de força (OPLS-AA, cargas CM5×1.2, correção de LJ), energia livre (FEP, ciclo ΔΔG, REMD). Artigos: Martínez &amp; Shimizu 2017, Kirkwood &amp; Buff 1951, Grossfield et al. 2019, Piccoli &amp; Martínez 2025, Headen 2017.</p>';
+  $('week').innerHTML=PP?PP.d.map((x,i)=>{const d=add(m0,i),k=key(d),on=!!day(k).estudo;return '<div class="wd'+(k===key(t)?' today':'')+'"><div><b>'+DA[d.getDay()]+'</b><div class="m">'+d.getDate()+'/'+pad(d.getMonth()+1)+'</div></div><div><b>'+x[0]+'</b>'+(x[1]?'<div class="m">Meta: '+x[1]+'</div>':'')+'</div><div class="dot'+(on?' on':'')+'" title="'+(on?'feito':'não feito')+'"></div></div>'}).join(''):'';
+  const s=parse(startKey());
+  $('phases').innerHTML=PLAN.map((p,i)=>{const m=add(s,i*7);let n=0;for(let j=0;j<5;j++)if(day(key(add(m,j))).estudo)n++;return '<div class="ph'+(i+1===w?' cur':'')+'"><span>S'+(i+1)+'</span><div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+p.c+'</div><div class="tr"><i style="width:'+n*20+'%"></i></div></div><span style="text-align:right">'+n+'/5</span></div>'}).join('');
+  const b=bookFor(Math.max(w,1));let tot=0;for(const k in S)if(k.startsWith('d-'))tot+=S[k].pag||0;
+  $('book').innerHTML='<h3 style="font-size:22px">'+b[1]+'</h3><p class="note" style="margin:4px 0 10px">'+b[0]+' · '+b[2]+'</p><div class="row"><div class="stat" style="flex:1"><b>'+pagFor(Math.max(w,1))+'</b><span>páginas por noite agora</span></div><div class="stat" style="flex:1"><b>'+tot+'</b><span>páginas lidas no total</span></div></div><p class="note">Depois: Mullins (meses 3 e 4) e Ben-Naim. Confira se a biblioteca da universidade tem.</p>';
+  if(document.activeElement!==$('inicio'))$('inicio').value=startKey();
+}
+$('inicio').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const m=key(monday(parse(v)));put('cfg',{...cfg(),inicio:m});toast('Plano começa em '+fmtD(parse(m)));render()});
+$('repeat').addEventListener('click',()=>{const m=key(add(parse(startKey()),7));put('cfg',{...cfg(),inicio:m});toast('Semana repetida. Sem pressa.');render()});
+
+/* Revisão */
+let rvMon=monday(today());if(today().getDay()!==0&&today().getDay()<3)rvMon=add(rvMon,-7);
+function renderRevisao(){
+  const m=rvMon,t=today(),last=add(m,6),past=d=>d<=t;
+  $('rvh').textContent=m.getDate()+'/'+pad(m.getMonth()+1)+' a '+last.getDate()+'/'+pad(last.getMonth()+1);
+  $('wnext').disabled=add(m,7)>t;
+  let es=0,eu=0,ls=0,lu=0,pg=0,rf=0,rt=0;
+  for(let i=0;i<7;i++){const d=add(m,i);if(!past(d))continue;const o=day(key(d));if(isWk(d)){eu++;if(o.estudo)es++}lu++;if(o.leitura)ls++;pg+=o.pag||0;
+    const it=itemsFor(d).filter(x=>!['estudo','leitura','revisao','livre','voltar'].includes(x.id));rt+=it.length;rf+=it.filter(x=>(o.feitos||[]).includes(x.id)).length}
+  $('stats').innerHTML='<div class="stat"><b>'+es+'/'+(eu||5)+'</b><span>dias de estudo</span></div><div class="stat"><b>'+ls+'/'+(lu||7)+'</b><span>noites de leitura</span></div><div class="stat"><b>'+pg+'</b><span>páginas</span></div>';
+  const w=weekNo(m);let v;
+  if(w<1)v='Esta semana é antes do plano começar. A primeira revisão de verdade é no domingo, '+fmtD(add(parse(startKey()),6))+'.';
+  else if(eu<5&&add(m,6)>t&&t.getDay()!==0)v='Semana em andamento. Faltam '+(5-eu>0?5-eu:0)+' dias úteis. Rotina marcada: <b>'+(rt?Math.round(100*rf/rt):0)+'%</b>.';
+  else if(es>=4&&ls>=5)v='<b>Semana forte.</b> Pode seguir para a semana '+(w+1)+' ('+minFor(w+1)+' min de estudo, '+pagFor(w+1)+' páginas).';
+  else if(es>=3)v='<b>Semana boa.</b> Siga em frente, e use a pergunta 2 para achar o que travou os outros dias.';
+  else v='<b>Semana pesada.</b> Vale repetir esta semana do plano em vez de pular (aba Estudo, Ajustar o plano).';
+  $('verdict').innerHTML=v;
+  const r=get('r-'+key(m));
+  ['q1','q2','q3'].forEach(id=>{if(document.activeElement!==$(id))$(id).value=r[id]||''});
+  $('rate').innerHTML=[1,2,3,4,5].map(n=>'<button data-n="'+n+'" aria-pressed="'+(r.nota===n)+'" aria-label="Nota '+n+'">'+n+'</button>').join('');
+  const s0=add(monday(t),-21);let g=DA.slice(1).concat(DA[0]).map(x=>'<div class="h">'+x+'</div>').join('');
+  for(let i=0;i<28;i++){const d=add(s0,i),o=day(key(d)),n=(o.estudo?1:0)+(o.leitura?1:0),need=isWk(d)?2:1;
+    g+='<div class="cell '+(d>t?'fut':n>=need?'l2':n?'l1':'')+'" title="'+key(d)+'">'+d.getDate()+'</div>'}
+  $('grid4').innerHTML=g;
+}
+function saveRv(patch){const id='r-'+key(rvMon);put(id,{...get(id),...patch,em:get(id).em||key(today())});$('rvsaved').textContent='Salvo.'}
+['q1','q2','q3'].forEach(id=>$(id).addEventListener('input',e=>saveRv({[id]:e.target.value})));
+$('rate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;saveRv({nota:+b.dataset.n});renderRevisao();toast('Revisão salva')});
+$('wprev').addEventListener('click',()=>{rvMon=add(rvMon,-7);renderRevisao()});
+$('wnext').addEventListener('click',()=>{rvMon=add(rvMon,7);renderRevisao()});
+
+/* lembretes .ics */
+function ics(){
+  const w=Math.max(weekNo(today()),1),now=new Date(),st=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev=[['Estudo ('+minFor(w)+' min)','18:15',minFor(w),'MO,TU,WE,TH,FR'],['Sair do trabalho','17:00',10,'MO,TU,WE,TH,FR'],['Separar roupa e lanche','20:45',15,'SU,MO,TU,WE,TH'],['Leitura sem telas ('+pagFor(w)+' páginas)','21:15',30,'MO,TU,WE,TH,FR,SA,SU'],['Dormir','22:00',10,'SU,MO,TU,WE,TH'],['Revisão da semana (15 min)','20:30',15,'SU']];
+  const map={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Minha rotina//PT-BR','CALSCALE:GREGORIAN'];
+  ev.forEach((e,i)=>{const days=e[3].split(',').map(x=>map[x]);let d=today();while(!days.includes(d.getDay()))d=add(d,1);
+    L.push('BEGIN:VEVENT','UID:rotina-'+i+'-'+st+'@minha-rotina','DTSTAMP:'+st,'DTSTART:'+key(d).replace(/-/g,'')+'T'+e[1].replace(':','')+'00','DURATION:PT'+e[2]+'M','RRULE:FREQ=WEEKLY;BYDAY='+e[3],'SUMMARY:'+e[0],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e[0],'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
+}
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('ics').addEventListener('click',()=>{dl('lembretes-rotina.ics',ics(),'text/calendar');toast('Arquivo baixado. Abra para adicionar ao calendário.')});
+$('exp').addEventListener('click',()=>{dl('rotina-backup-'+key(today())+'.json',JSON.stringify(S),'application/json');toast('Backup salvo em Downloads.')});
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object')throw 0;Object.assign(S,o);persistLocal();render();toast('Backup restaurado.')}catch(x){toast('Esse arquivo não é um backup válido.')}e.target.value=''});
+
+/* navegação */
+const V=['hoje','estudo','revisao'];
+function view(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';V.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+function render(){renderHoje();renderEstudo();renderRevisao()}
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});
+let lastDay=key(today());
+setInterval(()=>{if(key(today())!==lastDay){lastDay=key(today());render()}else renderNow()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+view();
+
+/* offline */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
