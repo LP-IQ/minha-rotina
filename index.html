@@ -18,12 +18,12 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--panel:light-dark(#fff,#101b3d);--ink:light-dark(#0b1f4b,#e9ecf5);--mute:light-dark(#56627f,#9aa6c4);--line:light-dark(#dde1ea,#22305a);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0b1f4b,#e9ecf5);--soft:light-dark(#f6f7fa,#0c1633)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)))}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header.band{background:var(--band);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 26px}
+header.band{background:var(--band);color:#fff;padding:calc(22px + max(env(safe-area-inset-top),var(--safe-area-inset-top,0px))) 0 26px}
 .band .date{color:#b9c3dd;font-size:15px}
 .band h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin-top:4px}
 .now{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:end;background:#13296a;border-radius:16px;padding:16px}
@@ -93,7 +93,7 @@ input[type=date]{font:16px inherit;font-family:inherit;color:var(--ink);backgrou
 .cell{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute)}
 .cell.l1{background:light-dark(#f4a3c0,#6e1a3f);color:var(--ink)}.cell.l2{background:var(--acc);color:#fff}.cell.fut{background:transparent;border:1px dashed var(--line)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:700}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--acc)}
@@ -128,9 +128,16 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <section>
       <h2>Lembretes no celular</h2>
       <div class="card">
+        <div id="webrem">
         <p style="margin-top:0">Baixe a agenda da rotina e abra no celular: ela entra no calendário com alarme para estudo, leitura, separar a roupa, dormir e a revisão de domingo.</p>
         <div class="row"><button class="btn pri" id="ics">Baixar lembretes (.ics)</button></div>
         <p class="note" id="icsnote">No iPhone, abra o arquivo e toque em Adicionar tudo. No Android, abra com o Google Agenda.</p>
+        </div>
+        <div id="natrem" hidden>
+        <p style="margin-top:0">O celular avisa na hora de sair do trabalho (17:00), estudar (18:15), separar a roupa (20:45), ler (21:15), dormir (22:00) e da revisão de domingo (20:30).</p>
+        <div class="row"><button class="btn pri" id="notif">Ativar lembretes</button><button class="btn" id="notifoff" hidden>Desligar</button><button class="btn" id="exact" hidden>Permitir horário exato</button></div>
+        <p class="note" id="notifnote">Os lembretes ficam desligados até você ativar.</p>
+        </div>
       </div>
     </section>
   </div>
@@ -413,6 +420,48 @@ $('rate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('wprev').addEventListener('click',()=>{rvMon=add(rvMon,-7);renderRevisao()});
 $('wnext').addEventListener('click',()=>{rvMon=add(rvMon,7);renderRevisao()});
 
+/* app Android */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const LN=NATIVE&&CAP.Plugins?CAP.Plugins.LocalNotifications:null;
+const REM=[['Sair do trabalho','Hora de ir. Banho e lanche às 17:45.','17:00',[1,2,3,4,5]],['Estudo','__E','18:15',[1,2,3,4,5]],['Separar roupa e lanche','Deixe tudo pronto para amanhã.','20:45',[0,1,2,3,4]],['Leitura sem telas','__L','21:15',[0,1,2,3,4,5,6]],['Dormir','Hora de deitar. Amanhã começa às 05:10.','22:00',[0,1,2,3,4]],['Revisão da semana','15 minutos na aba Revisão.','20:30',[0]]];
+async function agendar(ask){
+  if(!LN)return;
+  try{
+    let p=await LN.checkPermissions();
+    if(p.display!=='granted'){if(!ask){remUI();return}p=await LN.requestPermissions()}
+    if(p.display!=='granted'){$('notifnote').textContent='Sem permissão para notificar. Libere em Configurações → Apps → Minha rotina → Notificações.';return}
+    try{await LN.createChannel({id:'rotina',name:'Rotina',description:'Lembretes da rotina',importance:5,visibility:1,vibration:true})}catch(e){}
+    const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const w=Math.max(weekNo(today()),1),list=[];
+    REM.forEach((r,i)=>r[3].forEach(d=>{
+      const [h,m]=r[2].split(':').map(Number);
+      let body=r[1];if(body==='__E')body=minFor(w)+' min de estudo. Feche com 3 perguntas ou 2 min em voz alta.';if(body==='__L')body=pagFor(w)+' páginas de '+bookFor(w)[1]+'.';
+      list.push({id:100+i*10+d,title:r[0],body,channelId:'rotina',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true}})}));
+    const res=await LN.schedule({notifications:list});
+    if(!cfg().lembretes)put('cfg',{...cfg(),lembretes:true});
+    let exact=true;try{const x=await LN.checkExactNotificationSetting();exact=x.exact_alarm==='granted'}catch(e){}
+    remUI(true,exact||!(res&&res.warning));
+    if(ask)toast('Lembretes ativados');
+  }catch(e){$('notifnote').textContent='Não consegui agendar os lembretes. Tente de novo.'}
+}
+async function desligar(){
+  try{const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))})}catch(e){}
+  put('cfg',{...cfg(),lembretes:false});remUI(false);toast('Lembretes desligados');
+}
+function remUI(on,exact){
+  $('notif').textContent=on?'Atualizar lembretes':'Ativar lembretes';$('notifoff').hidden=!on;
+  $('exact').hidden=!on||exact!==false;
+  $('notifnote').textContent=on?(exact===false?'Ativados, mas o Android pode atrasar alguns minutos. Toque em Permitir horário exato para tocarem na hora certa.':'Ativados. Os textos se atualizam sozinhos conforme o plano avança.'):'Os lembretes ficam desligados até você ativar.';
+}
+if(NATIVE){
+  $('webrem').hidden=true;$('natrem').hidden=false;
+  $('notif').addEventListener('click',()=>agendar(true));
+  $('notifoff').addEventListener('click',desligar);
+  $('exact').addEventListener('click',async()=>{try{await LN.changeExactNotificationSetting()}catch(e){}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg().lembretes)agendar(false)});
+  if(cfg().lembretes)agendar(false);
+}
+
 /* lembretes .ics */
 function ics(){
   const w=Math.max(weekNo(today()),1),now=new Date(),st=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
@@ -425,7 +474,7 @@ function ics(){
 }
 function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $('ics').addEventListener('click',()=>{dl('lembretes-rotina.ics',ics(),'text/calendar');toast('Arquivo baixado. Abra para adicionar ao calendário.')});
-$('exp').addEventListener('click',()=>{dl('rotina-backup-'+key(today())+'.json',JSON.stringify(S),'application/json');toast('Backup salvo em Downloads.')});
+$('exp').addEventListener('click',async()=>{if(NATIVE){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiado. Cole num e-mail ou nota para guardar.')}catch(e){toast('Não consegui copiar o backup.')}return}dl('rotina-backup-'+key(today())+'.json',JSON.stringify(S),'application/json');toast('Backup salvo em Downloads.')});
 $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object')throw 0;Object.assign(S,o);persistLocal();render();toast('Backup restaurado.')}catch(x){toast('Esse arquivo não é um backup válido.')}e.target.value=''});
 
 /* navegação */
@@ -440,7 +489,7 @@ view();
 
 /* offline */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
